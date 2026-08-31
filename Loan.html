@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankMate - Loan Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --navy: #14274e;
+    --navy-dark: #0a1730;
+    --teal: #2dd8c3;
+    --violet: #8b6bff;
+    --sky: #4f9dff;
+    --bg: #eef3fb;
+    --card: #ffffff;
+    --text: #16243a;
+    --muted: #64748b;
+    --danger: #ef5b6f;
+    --border-radius-lg: 22px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ---------- BACKGROUND SHAPES ---------- */
+.shape { position: absolute; border-radius: 50%; filter: blur(2px); opacity: 0.5; z-index: 0; pointer-events: none; }
+.shape.blur { filter: blur(50px); opacity: 0.35; }
+.shape-1 { width: 260px; height: 260px; background: var(--teal); top: -80px; right: -60px; }
+.shape-2 { width: 180px; height: 180px; background: var(--violet); top: 260px; left: -70px; }
+.shape-3 { width: 140px; height: 140px; background: var(--sky); bottom: 40px; right: 8%; }
+.shape-4 { width: 90px; height: 90px; background: var(--violet); top: 120px; right: 18%; opacity: 0.25; filter: none; }
+.triangle {
+    position: absolute; width: 0; height: 0;
+    border-left: 45px solid transparent;
+    border-right: 45px solid transparent;
+    border-bottom: 78px solid var(--sky);
+    opacity: 0.18; top: 420px; left: 6%; z-index: 0;
+}
+.ring {
+    position: absolute; width: 130px; height: 130px;
+    border: 14px solid var(--teal); border-radius: 50%;
+    opacity: 0.2; top: 60px; left: 12%; z-index: 0;
+}
+
+/* ---------- HEADER ---------- */
+header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+    color: white; text-align: center; padding: 55px 30px 45px;
+    position: relative; overflow: hidden; border-radius: 0 0 40px 40px;
+}
+header::before {
+    content: ""; position: absolute; width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(45,216,195,0.35) 0%, transparent 70%);
+    top: -180px; right: -100px;
+}
+header::after {
+    content: ""; position: absolute; width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(139,107,255,0.3) 0%, transparent 70%);
+    bottom: -160px; left: -80px;
+}
+header .eyebrow {
+    display: inline-block; background: rgba(255,255,255,0.12);
+    padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 18px; color: var(--teal);
+}
+header h1 { font-family: 'Sora', sans-serif; font-size: 42px; font-weight: 800; margin-bottom: 12px; position: relative; }
+header p { font-size: 17px; color: rgba(255,255,255,0.75); max-width: 520px; margin: 0 auto; position: relative; }
+
+/* ---------- NAVIGATION ---------- */
+nav { display: flex; justify-content: center; gap: 10px; padding: 18px; position: relative; z-index: 2; flex-wrap: wrap; }
+nav a {
+    color: var(--navy); background: var(--card); text-decoration: none; font-weight: 600;
+    font-size: 14px; padding: 10px 22px; border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(20,39,78,0.08); transition: all 0.25s ease;
+}
+nav a.active {
+    background: var(--green);
+    color: white;
+    box-shadow: 0 0 15px rgba(79,209,165,0.8),
+                0 0 30px rgba(79,209,165,0.5);
+    transform: translateY(-2px);
+}
+
+nav a:hover { background: var(--navy); color: white; transform: translateY(-2px); }
+
+/* ---------- MAIN ---------- */
+main { width: 90%; max-width: 1100px; margin: 40px auto; position: relative; z-index: 1; }
+
+/* ---------- HERO ---------- */
+.hero {
+    background: var(--card); padding: 45px; border-radius: var(--border-radius-lg);
+    text-align: center; margin-bottom: 40px; box-shadow: 0 10px 30px rgba(20,39,78,0.07);
+    border: 1px solid rgba(20,39,78,0.05);
+}
+.hero h2 { font-family: 'Sora', sans-serif; color: var(--navy); font-size: 26px; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 560px; margin: 0 auto; line-height: 1.6; }
+
+/* ---------- INFO CARDS ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; margin-bottom: 40px; }
+.card {
+    background: var(--card); padding: 28px 25px; border-radius: var(--border-radius-lg);
+    box-shadow: 0 8px 24px rgba(20,39,78,0.07); position: relative; overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card:hover { transform: translateY(-5px); box-shadow: 0 14px 30px rgba(20,39,78,0.12); }
+.card::before {
+    content: ""; position: absolute; top: -30px; right: -30px; width: 90px; height: 90px;
+    border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--sky)); opacity: 0.15;
+}
+.card .icon {
+    width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center;
+    justify-content: center; font-size: 22px; margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--sky), var(--violet)); color: white;
+}
+.card h3 { font-family: 'Sora', sans-serif; color: var(--navy); margin-bottom: 12px; font-size: 18px; }
+.card p { margin-bottom: 20px; line-height: 1.6; color: var(--muted); font-size: 14.5px; }
+.button {
+    display: inline-block; background: linear-gradient(135deg, var(--navy), var(--navy-dark));
+    color: white; text-decoration: none; padding: 10px 20px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(20,39,78,0.25); }
+
+/* ---------- CALCULATOR ---------- */
+.calculator {
+    max-width: 600px; margin: auto; padding: 4px; border-radius: 26px;
+    background: linear-gradient(135deg, var(--teal), var(--sky), var(--violet));
+    box-shadow: 0 14px 40px rgba(20,39,78,0.15);
+}
+.calculator-inner { background: var(--card); border-radius: 22px; padding: 35px; }
+.calculator h2 { font-family: 'Sora', sans-serif; text-align: center; color: var(--navy); margin-bottom: 6px; font-size: 22px; }
+.calculator .sub { text-align: center; color: var(--muted); font-size: 13.5px; margin-bottom: 20px; }
+
+/* ---------- FORM ---------- */
+label { display: block; margin-top: 16px; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: var(--navy); }
+input, select {
+    width: 100%; padding: 12px 14px; border: 1.5px solid #dbe4f0; border-radius: 10px;
+    font-size: 14.5px; font-family: 'Inter', sans-serif; color: var(--text); background: #f8fafd;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus, select:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 4px rgba(79,157,255,0.15); }
+.term-help { margin-top: 7px; color: #94a3b8; font-size: 12px; line-height: 1.5; }
+
+/* ---------- BUTTON ROW ---------- */
+.button-row { display: flex; gap: 12px; margin-top: 26px; }
+.calculate, .clear-btn {
+    flex: 1; padding: 14px; border: none; border-radius: 10px; cursor: pointer;
+    font-size: 15.5px; font-weight: 700; font-family: 'Sora', sans-serif; letter-spacing: 0.02em;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.calculate { background: linear-gradient(135deg, var(--navy), var(--navy-dark)); color: white; }
+.calculate:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20,39,78,0.3); }
+.clear-btn { background: #f1f4f9; color: var(--muted); border: 1.5px solid #dbe4f0; }
+.clear-btn:hover { background: #e6ebf3; color: var(--navy); transform: translateY(-2px); }
+
+/* ---------- RESULT ---------- */
+.result {
+    margin-top: 26px;
+    background: linear-gradient(135deg, rgba(45,216,195,0.12), rgba(139,107,255,0.12));
+    border: 1px solid rgba(20,39,78,0.06); padding: 22px; border-radius: 14px; display: none;
+}
+.result.show { display: block; }
+.result-row {
+    display: flex; justify-content: space-between; padding: 8px 0; font-size: 14.5px;
+    color: var(--muted); border-bottom: 1px dashed rgba(20,39,78,0.1); gap: 15px;
+}
+.result-row:last-child { border-bottom: none; }
+.result-row .value { font-weight: 700; color: var(--navy); font-family: 'Sora', sans-serif; text-align: right; white-space: nowrap; }
+.result-row.total .value { color: var(--sky); font-size: 17px; }
+
+/* ---------- HISTORY ---------- */
+.history-section { max-width: 600px; margin: 30px auto 0; }
+.history-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px; }
+.history-head h3 { font-family: 'Sora', sans-serif; color: var(--navy); font-size: 17px; }
+.clear-history {
+    background: none; border: none; color: var(--danger); font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif; padding: 4px 6px;
+}
+.clear-history:hover { text-decoration: underline; }
+.history-empty {
+    text-align: center; color: var(--muted); font-size: 13.5px;
+    background: var(--card); padding: 24px; border-radius: 14px;
+    border: 1px dashed #dbe4f0;
+}
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.history-item {
+    background: var(--card); border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(20,39,78,0.06); position: relative;
+}
+.history-item-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.history-item-title { font-family: 'Sora', sans-serif; font-weight: 700; color: var(--navy); font-size: 14.5px; }
+.history-item-time { color: #94a3b8; font-size: 11.5px; margin-top: 2px; }
+.history-remove {
+    background: #fbecee; color: var(--danger); border: none; width: 24px; height: 24px;
+    border-radius: 50%; cursor: pointer; font-size: 13px; line-height: 1; flex-shrink: 0;
+}
+.history-remove:hover { background: var(--danger); color: white; }
+.history-item-details { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); }
+.history-item-details b { color: var(--navy); }
+
+/* ---------- FOOTER ---------- */
+footer {
+    text-align: center; margin-top: 60px; padding: 30px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+    color: rgba(255,255,255,0.7); font-size: 13.5px; border-radius: 40px 40px 0 0;
+    position: relative; z-index: 1;
+}
+footer strong { color: white; }
+
+/* ---------- MOBILE ---------- */
+@media (max-width: 600px) {
+    header h1 { font-size: 30px; }
+    header { padding: 45px 20px 40px; }
+    nav a { padding: 9px 15px; font-size: 13px; }
+    .hero { padding: 30px 22px; }
+    .calculator-inner { padding: 24px; }
+    .result-row { font-size: 13px; }
+    .button-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="ring"></div>
+<div class="triangle"></div>
+<div class="shape shape-1 blur"></div>
+<div class="shape shape-2 blur"></div>
+<div class="shape shape-3 blur"></div>
+<div class="shape shape-4"></div>
+
+<header>
+    <span class="eyebrow">Free & Instant</span>
+    <h1>🏦 BankMate</h1>
+    <p>Smart Loan Calculator</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="loan.html" class="active">Loan</a>
+    <a href="savings.html">Savings</a>
+    <a href="currency.html">Currency</a>
+    <a href="help.html">Help</a>
+</nav>
+
+<main>
+    <section class="hero">
+        <h2>Plan your loan with confidence</h2>
+        <p>Enter your loan details and get a clear picture of your monthly payment, total interest and total amount you'll pay.</p>
+    </section>
+
+    <section class="cards">
+        <div class="card">
+            <div class="icon">◐</div>
+            <h3>Instant Estimates</h3>
+            <p>Enter your numbers once and get your monthly payment breakdown immediately.</p>
+            <a href="#calculator" class="button">Try it now</a>
+        </div>
+        <div class="card">
+            <div class="icon">◆</div>
+            <h3>Compare Scenarios</h3>
+            <p>Change the interest rate or loan period to see how it affects the total cost of your loan.</p>
+            <a href="#calculator" class="button">Explore</a>
+        </div>
+        <div class="card">
+            <div class="icon">●</div>
+            <h3>Choose Your Currency</h3>
+            <p>Select the country and currency you want BankMate to use for your loan calculation.</p>
+            <a href="#calculator" class="button">Calculate</a>
+        </div>
+    </section>
+
+    <section class="calculator" id="calculator">
+        <div class="calculator-inner">
+            <h2>Loan Payment Calculator</h2>
+            <p class="sub">Fill in the details below to see your results</p>
+
+            <label for="country">Country / Currency</label>
+            <select id="country" onchange="changeCurrency()">
+                <option value="UGX" selected>🇺🇬 Uganda — UGX (USh)</option>
+                <option value="USD">🇺🇸 United States — USD ($)</option>
+                <option value="GBP">🇬🇧 United Kingdom — GBP (£)</option>
+                <option value="EUR">🇪🇺 European Union — EUR (€)</option>
+                <option value="KES">🇰🇪 Kenya — KES (KSh)</option>
+                <option value="TZS">🇹🇿 Tanzania — TZS (TSh)</option>
+                <option value="RWF">🇷🇼 Rwanda — RWF (FRw)</option>
+                <option value="NGN">🇳🇬 Nigeria — NGN (₦)</option>
+                <option value="ZAR">🇿🇦 South Africa — ZAR (R)</option>
+                <option value="CAD">🇨🇦 Canada — CAD ($)</option>
+                <option value="AUD">🇦🇺 Australia — AUD ($)</option>
+                <option value="INR">🇮🇳 India — INR (₹)</option>
+            </select>
+
+            <label for="amount">Loan Amount (<span id="currencyLabel">UGX</span>)</label>
+            <input type="number" id="amount" placeholder="e.g. 20000000" min="0" step="0.01">
+
+            <label for="rate">Annual Interest Rate (%)</label>
+            <input type="number" id="rate" placeholder="e.g. 6.5" min="0" step="0.01">
+
+            <label for="term">Loan Term</label>
+            <input type="text" id="term" placeholder="e.g. 5 years 5 months" autocomplete="off">
+            <p class="term-help">Examples: <strong>6 months</strong>, <strong>18 months</strong>, <strong>2 years</strong>, <strong>5 years 5 months</strong></p>
+
+            <div class="button-row">
+                <button class="calculate" onclick="calculateLoan()">Calculate Payment</button>
+                <button class="clear-btn" onclick="clearForm()">Clear</button>
+            </div>
+
+            <div class="result" id="result">
+                <div class="result-row">
+                    <span>Monthly Payment</span>
+                    <span class="value" id="monthlyPayment">UGX 0</span>
+                </div>
+                <div class="result-row">
+                    <span>Total Interest Paid</span>
+                    <span class="value" id="totalInterest">UGX 0</span>
+                </div>
+                <div class="result-row total">
+                    <span>Total Amount Paid</span>
+                    <span class="value" id="totalPaid">UGX 0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="history-section">
+        <div class="history-head">
+            <h3>Calculation History</h3>
+            <button class="clear-history" id="clearHistoryBtn" onclick="clearHistory()" style="display:none;">Clear history</button>
+        </div>
+        <div id="historyEmpty" class="history-empty">No calculations yet — your results will show up here.</div>
+        <div class="history-list" id="historyList"></div>
+    </section>
+</main>
+
+<footer>
+    <p><strong>BankMate</strong> — helping you borrow smarter, one calculation at a time.</p>
+</footer>
+
+<script>
+/* =========================================
+   CURRENCY DATA
+========================================= */
+const currencyData = {
+    UGX: { symbol: "UGX", locale: "en-UG", placeholder: "e.g. 20000000" },
+    USD: { symbol: "USD", locale: "en-US", placeholder: "e.g. 20000" },
+    GBP: { symbol: "GBP", locale: "en-GB", placeholder: "e.g. 20000" },
+    EUR: { symbol: "EUR", locale: "en-DE", placeholder: "e.g. 20000" },
+    KES: { symbol: "KES", locale: "en-KE", placeholder: "e.g. 2000000" },
+    TZS: { symbol: "TZS", locale: "sw-TZ", placeholder: "e.g. 50000000" },
+    RWF: { symbol: "RWF", locale: "rw-RW", placeholder: "e.g. 20000000" },
+    NGN: { symbol: "NGN", locale: "en-NG", placeholder: "e.g. 20000000" },
+    ZAR: { symbol: "ZAR", locale: "en-ZA", placeholder: "e.g. 20000" },
+    CAD: { symbol: "CAD", locale: "en-CA", placeholder: "e.g. 20000" },
+    AUD: { symbol: "AUD", locale: "en-AU", placeholder: "e.g. 20000" },
+    INR: { symbol: "INR", locale: "en-IN", placeholder: "e.g. 2000000" }
+};
+
+// In-memory history for this session
+let history = [];
+let historyIdCounter = 0;
+
+function getCurrency() {
+    return document.getElementById("country").value;
+}
+
+function changeCurrency() {
+    const currency = getCurrency();
+    const data = currencyData[currency];
+    document.getElementById("currencyLabel").textContent = data.symbol;
+    document.getElementById("amount").placeholder = data.placeholder;
+    document.getElementById("result").classList.remove("show");
+}
+
+function formatMoney(amount, currency) {
+    const data = currencyData[currency];
+    return new Intl.NumberFormat(data.locale, {
+        style: "currency",
+        currency: currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(amount);
+}
+
+function parseLoanTerm(termText) {
+    termText = termText.toLowerCase().trim();
+    let years = 0;
+    let months = 0;
+
+    const yearMatch = termText.match(/(\d+(?:\.\d+)?)\s*(years?|yrs?|y)\b/);
+    if (yearMatch) years = parseFloat(yearMatch[1]);
+
+    const monthMatch = termText.match(/(\d+(?:\.\d+)?)\s*(months?|mos?|m)\b/);
+    if (monthMatch) months = parseFloat(monthMatch[1]);
+
+    if (!yearMatch && !monthMatch) {
+        const numberOnly = parseFloat(termText);
+        if (!isNaN(numberOnly)) months = numberOnly;
+    }
+
+    return (years * 12) + months;
+}
+
+function formatTermLabel(numPayments) {
+    const years = Math.floor(numPayments / 12);
+    const months = numPayments % 12;
+    let parts = [];
+    if (years > 0) parts.push(years + (years === 1 ? " year" : " years"));
+    if (months > 0) parts.push(months + (months === 1 ? " month" : " months"));
+    return parts.length ? parts.join(" ") : "0 months";
+}
+
+function calculateLoan() {
+    const currency = getCurrency();
+    const amount = parseFloat(document.getElementById("amount").value) || 0;
+    const annualRate = parseFloat(document.getElementById("rate").value) || 0;
+    const termText = document.getElementById("term").value;
+
+    if (amount <= 0) {
+        alert("Please enter a valid loan amount.");
+        return;
+    }
+    if (annualRate < 0) {
+        alert("Interest rate cannot be negative.");
+        return;
+    }
+
+    const numPayments = parseLoanTerm(termText);
+    if (numPayments <= 0) {
+        alert(
+            "Please enter a valid loan period.\n\n" +
+            "Examples:\n6 months\n18 months\n1 year\n2 years 6 months\n5 years 5 months"
+        );
+        return;
+    }
+
+    const monthlyRate = annualRate / 100 / 12;
+    let monthlyPayment;
+
+    if (monthlyRate === 0) {
+        monthlyPayment = amount / numPayments;
+    } else {
+        monthlyPayment =
+            amount * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
+            (Math.pow(1 + monthlyRate, numPayments) - 1);
+    }
+
+    const totalPaid = monthlyPayment * numPayments;
+    const totalInterest = totalPaid - amount;
+
+    document.getElementById("monthlyPayment").textContent = formatMoney(monthlyPayment, currency);
+    document.getElementById("totalInterest").textContent = formatMoney(totalInterest, currency);
+    document.getElementById("totalPaid").textContent = formatMoney(totalPaid, currency);
+    document.getElementById("result").classList.add("show");
+
+    addToHistory({
+        id: ++historyIdCounter,
+        currency: currency,
+        amount: amount,
+        rate: annualRate,
+        termLabel: formatTermLabel(numPayments),
+        monthlyPayment: monthlyPayment,
+        totalInterest: totalInterest,
+        totalPaid: totalPaid,
+        time: new Date()
+    });
+}
+
+function clearForm() {
+    document.getElementById("amount").value = "";
+    document.getElementById("rate").value = "";
+    document.getElementById("term").value = "";
+    document.getElementById("result").classList.remove("show");
+}
+
+/* =========================================
+   HISTORY
+========================================= */
+function addToHistory(entry) {
+    history.unshift(entry);
+    renderHistory();
+}
+
+function removeHistoryItem(id) {
+    history = history.filter(item => item.id !== id);
+    renderHistory();
+}
+
+function clearHistory() {
+    if (history.length === 0) return;
+    if (!confirm("Clear all calculation history?")) return;
+    history = [];
+    renderHistory();
+}
+
+function renderHistory() {
+    const listEl = document.getElementById("historyList");
+    const emptyEl = document.getElementById("historyEmpty");
+    const clearBtn = document.getElementById("clearHistoryBtn");
+
+    if (history.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.style.display = "block";
+        clearBtn.style.display = "none";
+        return;
+    }
+
+    emptyEl.style.display = "none";
+    clearBtn.style.display = "inline-block";
+
+    listEl.innerHTML = history.map(item => {
+        const timeStr = item.time.toLocaleString(undefined, {
+            month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+        return `
+            <div class="history-item">
+                <div class="history-item-top">
+                    <div>
+                        <div class="history-item-title">${formatMoney(item.amount, item.currency)} · ${item.rate}% · ${item.termLabel}</div>
+                        <div class="history-item-time">${timeStr}</div>
+                    </div>
+                    <button class="history-remove" onclick="removeHistoryItem(${item.id})" title="Remove">✕</button>
+                </div>
+                <div class="history-item-details">
+                    <span>Monthly: <b>${formatMoney(item.monthlyPayment, item.currency)}</b></span>
+                    <span>Interest: <b>${formatMoney(item.totalInterest, item.currency)}</b></span>
+                    <span>Total: <b>${formatMoney(item.totalPaid, item.currency)}</b></span>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+</script>
+
+</body>
+</html>
